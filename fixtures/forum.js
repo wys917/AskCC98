@@ -28,12 +28,28 @@ globalThis.fetch = async (url, init) => {
     if (init.headers.get('authorization') !== 'Bearer new-token') return new Response(null, { status: 401 })
   }
   const target = new URL(url)
+  if (target.origin === 'https://file.cc98.org') {
+    if (new Headers(init.headers).has('authorization') || new Headers(init.headers).has('cookie')) throw new Error('credentials leaked')
+    if (target.pathname === '/test.png') {
+      return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+Xl30AAAAASUVORK5CYII=', 'base64'),
+        { headers: { 'Content-Type': 'image/png' } })
+    }
+    throw new Error('Unexpected file')
+  }
   let pathname = target.pathname
   if (mode === 'vpn') {
     if (target.origin !== 'https://webvpn.zju.edu.cn' || init.headers.get('cookie') !== 'gateway=fixture' ||
         !pathname.startsWith('/https/') || init.redirect !== 'manual') throw new Error('wrong route')
     pathname = pathname.replace(/^\/https\/[a-f0-9]+/, '')
   } else if (target.origin !== 'https://api.cc98.org') throw new Error('wrong host')
+  if (pathname === '/me') return Response.json({ id: 9, name: 'demo', email: 'test@example.invalid' })
+  if (pathname === '/config/index') return Response.json({ hotTopic: topics })
+  if (pathname === '/topic/hot-weekly') return Response.json(topics)
+  if (pathname === '/topic/new') return Response.json(topics.slice(0, Number(target.searchParams.get('size'))))
+  if (pathname === '/Board/all') return Response.json([{ name: '学习', boards: [{ id: 68, name: '学习天地' }] }])
+  if (pathname === '/board/68/topic' || pathname === '/topic/best/board/68') return Response.json(topics)
+  if (pathname === '/user/name/demo') return Response.json({ id: 9, name: 'demo', email: 'test@example.invalid' })
+  if (pathname === '/user/9/recent-topic') return Response.json(topics)
   if (pathname === '/topic/search') {
     const now = Date.now()
     if (now - lastSearch < 2000) return new Response(null, { status: 429 })
@@ -51,7 +67,7 @@ globalThis.fetch = async (url, init) => {
     const start = Number(target.searchParams.get('from'))
     const posts = Array.from({ length: 6 }, (_, i) => ({
       floor: i + 1, isDeleted: i === 1, userName: 'private-name',
-      content: i === 1 ? 'deleted-text' : '[b]第' + (i + 1) + '楼[/b]' + (i ? '' : '甲'.repeat(3000))
+      content: i === 1 ? 'deleted-text' : '[b]第' + (i + 1) + '楼[/b]' + (i ? '' : '甲'.repeat(3000) + (mode === 'browse' ? '[img]http://file.cc98.org/test.png[/img][upload=pdf]https://example.com/test.pdf[/upload]' : ''))
     }))
     return Response.json(posts.slice(start, start + Number(target.searchParams.get('size'))))
   }

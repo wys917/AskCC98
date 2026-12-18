@@ -53,18 +53,18 @@ export async function vpnLogout(signal) {
   if (cookies) await gatewayFetch('/logout', cookies, { signal })
 }
 
-export async function transport(signal) {
+export async function transport(signal, { media = false } = {}) {
   const config = await load('vpn')
   let useVpn = config.mode === 'vpn'
-  return async (address, options = {}) => {
+  const request = async (address, options = {}) => {
     const url = new URL(address)
-    if (!hosts.has(url.origin)) throw new Error('invalid destination')
+    if (!(media ? url.origin === 'https://file.cc98.org' : hosts.has(url.origin)) || url.username || url.password) throw new Error('invalid destination')
     signal.throwIfAborted()
     if (!useVpn) {
       const fallback = config.mode !== 'direct' && config.cookies
       const timer = fallback ? AbortSignal.any([signal, AbortSignal.timeout(7000)]) : signal
       try {
-        return await fetch(address, { ...options, signal: timer, redirect: 'error' })
+        return await fetch(address, { ...options, signal: timer, redirect: media ? 'manual' : 'error' })
       } catch (error) {
         if (!fallback || signal.aborted) throw error
         useVpn = true
@@ -82,4 +82,6 @@ export async function transport(signal) {
     }
     return response
   }
+  request.route = () => useVpn ? 'vpn' : 'direct'
+  return request
 }

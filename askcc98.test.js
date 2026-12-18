@@ -13,7 +13,7 @@ async function setup(t, mode) {
   const dir = await mkdtemp(join(tmpdir(), 'askcc98-test-'))
   await mkdir(join(dir, 'fixtures'))
   for (const file of ['server.js', 'forum.js', 'research.js', 'auth.js', 'package.json',
-    'inputs.js', 'config.js', 'webvpn.js', 'fixtures/forum.js']) {
+    'inputs.js', 'config.js', 'webvpn.js', 'tools.js', 'browse.js', 'media.js', 'fixtures/forum.js']) {
     await copyFile(file, join(dir, file))
   }
   if (mode === 'auto' || mode === 'expired') {
@@ -56,8 +56,11 @@ async function setup(t, mode) {
 test('stdio MCP → HTTP → simulated CC98 search, partial failure and continuation', async t => {
   const client = await setup(t, true)
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(x => x.name).sort(), ['cc98_read', 'cc98_research'])
-  assert.ok(tools.every(x => x.annotations.readOnlyHint))
+  assert.deepEqual(tools.map(x => x.name).sort(), [
+    'cc98_board_search', 'cc98_board_topics', 'cc98_download', 'cc98_get_image', 'cc98_get_user',
+    'cc98_hot_topics', 'cc98_list_boards', 'cc98_new_topics', 'cc98_read', 'cc98_research', 'cc98_status'
+  ])
+  assert.ok(tools.every(x => x.annotations.readOnlyHint === (x.name !== 'cc98_download')))
   async function call(name, args) {
     const result = await client.callTool({ name, arguments: args })
     const text = result.content[0].text
@@ -169,4 +172,42 @@ test('WebVPN login keeps only the session and forbids cross-origin requests', as
     assert.deepEqual(await load('vpn'), { mode: 'auto' })
   `], { env: { XDG_CONFIG_HOME: dir }, stdio: 'inherit' })
   assert.equal((await once(child, 'close'))[0], 0)
+})
+
+test('stdio browse tools, status, and image preserve the expected result types', async t => {
+  const c = await setup(t, 'browse')
+  async function json(name, args) {
+    const res = await c.callTool({ name, arguments: args })
+    assert.equal(res.isError, false, res.content[0].text)
+    return JSON.parse(res.content[0].text)
+  }
+  assert.equal((await json('cc98_status', { probe: false })).checked, false)
+  const status = await json('cc98_status', {})
+  assert.equal(status.authenticated, true)
+  assert.equal(status.activeRoute, 'direct')
+  assert.doesNotMatch(JSON.stringify(status), /fixture|"username"|"name"/)
+  assert.equal((await json('cc98_new_topics', { size: 1 })).topics[0].id, 1)
+  assert.equal((await json('cc98_hot_topics', { range: 'weekly' })).range, 'weekly')
+  assert.equal((await json('cc98_list_boards'))[0].boards[0].id, 68)
+  const found = await json('cc98_board_search', { boardId: 68, best: true, keyword: '紫金港' })
+  assert.equal(found.scope, 'single_board_page_title_filter')
+  assert.deepEqual(found.topics.map(t => t.id), [2])
+  assert.equal((await json('cc98_get_user', { name: 'demo' })).user.id, 9)
+  const post = await json('cc98_read', { topicId: 2, size: 1 })
+  assert.deepEqual(post.posts[0].attachments, [{ type: 'image', url: 'https://file.cc98.org/test.png' }])
+  const picture = await c.callTool({ name: 'cc98_get_image', arguments: { url: 'https://file.cc98.org/test.png' } })
+  assert.equal(picture.isError, false)
+  assert.equal(picture.content[0].type, 'image')
+  assert.equal(picture.content[0].mimeType, 'image/png')
+  assert.equal((await c.callTool({ name: 'cc98_get_user', arguments: {} })).isError, true)
+})
+
+test('status with no stored login is useful and does not expose secrets', async t => {
+  const c = await setup(t, 'missing')
+  const check = await c.callTool({ name: 'cc98_status', arguments: {} })
+  assert.equal(check.isError, false)
+  const s = JSON.parse(check.content[0].text)
+  assert.equal(s.authenticated, false)
+  assert.equal(s.state, 'configuration_required')
+  assert.equal(s.forumSessionSaved, false)
 })
