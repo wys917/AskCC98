@@ -8,3 +8,7 @@ oauth.json
 vpn.json
 *.log
 coverage/
+
+# Local author indexes
+*.sqlite
+*.sqlite-*
