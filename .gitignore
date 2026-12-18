@@ -1,0 +1,10 @@
+node_modules/
+.env*
+.DS_Store
+
+!.env.example
+accounts.json
+oauth.json
+vpn.json
+*.log
+coverage/

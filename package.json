@@ -1,0 +1,20 @@
+{
+  "name": "ask98",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "login": "node login.js",
+    "vpn": "node vpn.js",
+    "ask": "node ask.js",
+    "chat": "node chat.js",
+    "logout": "node login.js --logout"
+  },
+  "license": "MIT",
+  "description": "Read-only CC98 search and discussion retrieval over MCP and CLI"
+}
