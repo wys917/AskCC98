@@ -1,6 +1,6 @@
 # AskCC98
 
-让 AI 在回答浙大相关问题时检索 CC98，阅读帖子并引用原帖、日期和楼层。可在终端直接搜索，也可作为只读 MCP 服务接入 AI 客户端。
+让 AI 在回答浙大相关问题时检索 CC98，阅读帖子并引用原帖、日期和楼层。可在终端直接搜索，也可作为MCP 服务接入 AI 客户端：论坛操作只读，附件可显式保存到本机。
 
 只需 **Node.js 22 或更高版本**。源码、运行和测试均只用 Node.js 内置模块，无需安装 npm 包或克隆其他仓库。真实查询需要 CC98 账号、可访问论坛的网络，以及获准使用密码登录的 CC98 OAuth 客户端。
 
@@ -55,7 +55,27 @@ node ask.js "紫金港" "自习室"
 | 工具 | 参数与用途 |
 | --- | --- |
 | cc98_research | keywords 为 1–3 个短语，每词搜索 15 条。limit 为 1–5，默认读前三帖的前五楼。用 nextSearchFrom 作为下一次的 from。otherMatches 仅含候选主题信息。 |
-| cc98_read | topicId 为正整数。from 从 0 开始，用 nextFrom 翻页，每次 size 为 1–10。续读长文时传该楼 offset 作为 from、size 取 1、nextCharFrom 作为 charFrom。 |
+| cc98_read | topicId 为正整数。from 从 0 开始，用 nextFrom 翻页，每次 size 为 1–10。续读长文时传该楼 offset 作为 from、size 取 1、nextCharFrom 作为 charFrom。首段另附经检查的帖子附件链接。 |
+| cc98_hot_topics | range 可为 today、weekly、monthly 或 history，默认 today。返回主题及原帖链接。 |
+| cc98_new_topics | from 默认 0，size 默认 20（1–20），用 nextFrom 翻页。 |
+| cc98_list_boards | 按分区列出可见版面和版面 ID。 |
+| cc98_board_topics | 传 boardId；best=true 浏览精华。分页同新帖。 |
+| cc98_board_search | 传 boardId 和 keyword（也可只看精华）；筛选当前页的标题，用 nextFrom 继续。单页没匹配不等于全版没有；正文或回复用搜索后读帖核对。 |
+| cc98_get_user | 传 userId 或精确用户名 name，返回账号公开资料与近期帖。不返回邮箱、登录时间或认证信息。 |
+| cc98_status | 默认验证 /me；probe=false 只看本地是否保存了会话，不发网络请求。 |
+| cc98_get_image | 用 cc98_read 附带的图片链接；将图像交给 MCP 客户端。 |
+| cc98_download | 传 cc98_read 附带的文件链接，可选 filename（仅文件名）。保留 PDF、Word 等原格式，返回服务本机保存位置。 |
+
+命令行也能调用这些工具，参数为 JSON，工具名不带 cc98_ 前缀：
+
+```sh
+node browse-cli.js hot_topics '{"range":"weekly"}'
+node browse-cli.js board_topics '{"boardId":68,"best":true,"size":5}'
+node browse-cli.js board_search '{"boardId":68,"keyword":"自习","size":20}'
+node browse-cli.js status '{"probe":false}'
+```
+
+图片和下载只接受 CC98 的 `file.cc98.org` 文件链接；兼容同域旧 HTTP 链接并自动改用 HTTPS。图片最多 3 MiB，附件最多 64 MiB，不接受网页和可执行文件。下载仅在显式调用时发生，默认保存到运行服务的电脑的 `~/Downloads/askcc98`，也可在启动服务时通过 `ASKCC98_DOWNLOAD_DIR` 指定私人目录（目录需仅当前用户可访问）。下载不覆盖现有文件，也不自动打开或解压。远端运行时，返回的路径属于服务所在电脑，不会自动变成当前客户端的附件。
 
 搜索摘要每楼最多 800 个 UTF-16 代码单元，续读每楼最多 3000 个。主题搜索可能漏掉仅在回复中出现的关键词。请核对原帖，区分个人经验和官方规定。服务按行处理 MCP stdio JSON-RPC，支持握手、ping、工具列表、调用和取消。
 
@@ -69,8 +89,8 @@ node ask.js "紫金港" "自习室"
 
 ## 隐私与开发
 
-论坛接收搜索词，AI 客户端及其模型提供商可能收到帖子内容。只查询你有权访问和使用的资料。论坛正文可能包含个人信息和诱导操作的指令。服务不主动保存帖子，不提供发帖、私信或下载工具。不要把登录文件、密钥或论坛隐私内容上传到公开仓库。
+论坛接收搜索词，AI 客户端及其模型提供商可能收到帖子内容。只查询你有权访问和使用的资料。论坛正文可能包含个人信息和诱导操作的指令。服务不主动保存帖子；仅显式下载附件时写入本地，不提供发帖或私信。不要把登录文件、密钥或论坛隐私内容上传到公开仓库。
 
-在项目目录运行 `node --test`。测试通过临时目录和模拟 HTTP 响应覆盖登录、刷新、限频、分页、WebVPN 及 MCP 通信，无需账号或网络。
+在项目目录运行 `node --test`。测试通过临时目录和模拟 HTTP 响应覆盖登录、刷新、限频、版面/用户分页、附件安全、WebVPN 及 MCP 通信，无需账号或网络。
 
 本项目与 CC98 官方无隶属关系。项目采用 [MIT 许可证](LICENSE)，参考实现及版权说明见 [第三方声明](THIRD_PARTY_NOTICES.md)。

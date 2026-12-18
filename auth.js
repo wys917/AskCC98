@@ -48,8 +48,10 @@ export async function authorized(signal) {
   if (!record) record = await signIn(config, request)
 
   let renewed = false
-  return async path => {
-    const get = () => request(api + path, {
+  const getJson = async path => {
+    const destination = new URL(path, api)
+    if (destination.origin !== api || destination.username || destination.password) throw new Error('invalid destination')
+    const get = () => request(destination.href, {
       headers: new Headers({ authorization: 'Bearer ' + record.access })
     })
     let response = await get()
@@ -75,4 +77,6 @@ export async function authorized(signal) {
     }
     return response.json()
   }
+  getJson.route = request.route
+  return getJson
 }

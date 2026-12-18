@@ -10,6 +10,28 @@ function clean(content) {
     .replace(/\n{3,}/g, '\n\n').trim()
 }
 
+function attachments(content) {
+  const result = []
+  const seen = new Set()
+  const tags = /\[(img|upload|audio|video)(?:=[^\]]*)?\]([\s\S]*?)\[\/\1\]/gi
+  for (const [, kind, value] of String(content ?? '').matchAll(tags)) {
+    const reference = value.trim().match(/(?:https?:)?\/\/[^\s\[\]<>"']+/i)?.[0]
+    if (!reference) continue
+    try {
+      const url = new URL(reference.startsWith('//') ? 'https:' + reference : reference)
+      if (!['http:', 'https:'].includes(url.protocol) || url.hostname !== 'file.cc98.org' ||
+          url.username || url.password || url.port || seen.has(url.href) || url.href.length > 2048) continue
+      url.protocol = 'https:'
+      url.hash = ''
+      if (seen.has(url.href)) continue
+      seen.add(url.href)
+      result.push({ type: kind.toLowerCase() === 'img' ? 'image' : 'file', url: url.href })
+      if (result.length === 12) break
+    } catch {}
+  }
+  return result
+}
+
 function topic(t) {
   if (!Number.isSafeInteger(t?.id) || t.id < 1 || typeof t.title !== 'string') throw new Error('invalid topic')
   return {
@@ -27,6 +49,7 @@ async function page(api, info, from, size, charFrom, width) {
     return {
       offset: from + i, floor: p.floor, time: p.time,
       text: body.slice(charFrom, charFrom + width),
+      ...(charFrom === 0 && !p.isDeleted ? { attachments: attachments(p.content) } : {}),
       nextCharFrom: body.length > charFrom + width ? charFrom + width : null
     }
   })
