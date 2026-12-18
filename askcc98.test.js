@@ -10,7 +10,7 @@ import { research } from './research.js'
 import { researchInput, readInput, validate } from './inputs.js'
 
 async function setup(t, mode) {
-  const dir = await mkdtemp(join(tmpdir(), 'ask98-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'askcc98-test-'))
   await mkdir(join(dir, 'fixtures'))
   for (const file of ['server.js', 'forum.js', 'research.js', 'auth.js', 'package.json',
     'inputs.js', 'config.js', 'webvpn.js', 'fixtures/forum.js']) {
@@ -128,7 +128,7 @@ test('reject unknown tools and malformed arguments', async t => {
 test('login persists tokens without account password', async t => {
   const client = await setup(t, 'auto')
   await client.callTool({ name: 'cc98_read', arguments: { topicId: 2 } })
-  const data = await readFile(join(client.dir, 'ask98', 'accounts.json'), 'utf8')
+  const data = await readFile(join(client.dir, 'askcc98', 'accounts.json'), 'utf8')
   assert.doesNotMatch(data, /password|test #/i)
   assert.equal(JSON.parse(data).accounts[0].username, 'demo')
 })
@@ -142,7 +142,7 @@ test('cancel a search without blocking subsequent calls', { timeout: 5000 }, asy
 })
 
 test('WebVPN login keeps only the session and forbids cross-origin requests', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'ask98-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'askcc98-test-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const child = spawn(process.execPath, ['--input-type=module', '-e', `
     import { vpnLogin, transport, vpnLogout } from './webvpn.js'

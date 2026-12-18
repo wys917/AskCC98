@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 
-export const directory = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'ask98')
+export const directory = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'askcc98')
 
 async function optional(path) {
   try {

@@ -45,7 +45,7 @@ function handle(line) {
     ready = true
     return ok({
       protocolVersion: versions.includes(params.protocolVersion) ? params.protocolVersion : versions[0],
-      serverInfo: { name: 'ask98', version: '0.1.0' }, capabilities: { tools: {} }, instructions
+      serverInfo: { name: 'askcc98', version: '0.1.0' }, capabilities: { tools: {} }, instructions
     })
   }
   if (!ready) return fail(id, -32002, 'Not initialized')

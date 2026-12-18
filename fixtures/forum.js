@@ -1,6 +1,6 @@
 // Test subprocess only. All storage and network access is isolated.
 import { save } from '../config.js'
-if (!process.env.XDG_CONFIG_HOME?.includes('ask98-test-')) throw new Error('Missing test directory')
+if (!process.env.XDG_CONFIG_HOME?.includes('askcc98-test-')) throw new Error('Missing test directory')
 const mode = process.env.TEST_MODE
 if (!['auto', 'missing'].includes(mode)) {
   await save('accounts', { accounts: [{

@@ -1,4 +1,4 @@
-# Ask98
+# AskCC98
 
 让 AI 在回答浙大相关问题时检索 CC98，阅读帖子并引用原帖、日期和楼层。可在终端直接搜索，也可作为只读 MCP 服务接入 AI 客户端。
 
@@ -6,9 +6,11 @@
 
 ## 快速开始
 
-下载仓库后进入项目目录，首次使用时复制配置模板。已有 `.env` 时保留原文件。
+首次使用时克隆仓库并复制配置模板。已有 `.env` 时保留原文件。
 
 ```sh
+git clone https://github.com/wys917/AskCC98.git
+cd AskCC98
 cp -n .env.example .env
 chmod 600 .env
 ```
@@ -38,9 +40,9 @@ node ask.js "紫金港" "自习室"
 ```json
 {
   "mcpServers": {
-    "ask98": {
+    "askcc98": {
       "command": "node",
-      "args": ["/absolute/path/to/ask98/server.js"]
+      "args": ["/absolute/path/to/AskCC98/server.js"]
     }
   }
 }
@@ -48,7 +50,7 @@ node ask.js "紫金港" "自习室"
 
 可直接提问 “查 CC98，紫金港期末周晚上哪里能自习？只引用最近两个学期的讨论，附原帖和楼层。”
 
-如已安装并登录 Codex CLI，可用 `node chat.js` 在这一次会话中加载 Ask98。只有这个快捷入口调用外部 codex 命令。Ask98 自身不运行模型，也不需要单独的模型密钥。
+如已安装并登录 Codex CLI，可用 `node chat.js` 在这一次会话中加载 AskCC98。只有这个快捷入口调用外部 codex 命令。AskCC98 自身不运行模型，也不需要单独的模型密钥。
 
 | 工具 | 参数与用途 |
 | --- | --- |
@@ -59,11 +61,11 @@ node ask.js "紫金港" "自习室"
 
 ## 登录与网络
 
-- 论坛登录记录存放在 `~/.config/ask98/accounts.json`，设置 XDG_CONFIG_HOME 时使用其下的 ask98 目录。优先匹配配置中的用户名和可选的 CC98_ACCOUNT 别名。无配置时使用最近保存的账号。
-- `node login.js -u 用户名 -a 别名` 可手动登录。`node login.js --logout` 清除 Ask98 所有本地论坛令牌。若要停用自动登录，请同时移除保存的密码。
+- 论坛登录记录存放在 `~/.config/askcc98/accounts.json`，设置 XDG_CONFIG_HOME 时使用其下的 askcc98 目录。优先匹配配置中的用户名和可选的 CC98_ACCOUNT 别名。无配置时使用最近保存的账号。
+- `node login.js -u 用户名 -a 别名` 可手动登录。`node login.js --logout` 清除 AskCC98 所有本地论坛令牌。若要停用自动登录，请同时移除保存的密码。
 - 默认优先直连。校外可先连接学校 VPN，或运行 `node vpn.js login` 在终端登录浙大 WebVPN。成功后切换为 vpn 模式，仅将会话保存在配置目录的 vpn.json。会话过期后请重新登录。遇到验证码或二次确认时请使用学校提供的交互式网络接入方式。
 - `node vpn.js mode auto` 在直连网络失败且已有会话时尝试 WebVPN。另可选择 direct 或 vpn。`node vpn.js status` 显示本地配置，`node vpn.js test` 检查认证服务连通性，`node vpn.js logout` 清除会话并尝试注销。
-- 兼容原有 npm 脚本。旧版 CC98-CLI 的登录状态和 VPN 配置不再读取，升级后需在 Ask98 内登录。
+- 兼容原有 npm 脚本。旧版 CC98-CLI 的登录状态和 VPN 配置不再读取，升级后需在 AskCC98 内登录。
 
 ## 隐私与开发
 

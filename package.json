@@ -1,5 +1,5 @@
 {
-  "name": "ask98",
+  "name": "askcc98",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,5 +16,9 @@
     "logout": "node login.js --logout"
   },
   "license": "MIT",
-  "description": "Read-only CC98 search and discussion retrieval over MCP and CLI"
+  "description": "Read-only CC98 search and discussion retrieval over MCP and CLI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wys917/AskCC98.git"
+  }
 }

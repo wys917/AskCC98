@@ -13,7 +13,7 @@ try {
     console.log('node login.js [-u username] [-a alias] [--password-stdin] | --logout')
   } else if (values.logout) {
     await clear('accounts')
-    console.log('已清除 Ask98 的所有本地论坛令牌。若 .env 仍有密码，下次查询会自动登录。')
+    console.log('已清除 AskCC98 的所有本地论坛令牌。若 .env 仍有密码，下次查询会自动登录。')
   } else {
     const config = await credentials()
     const username = (values.username || config.username || await prompt('CC98 用户名 ')).trim()

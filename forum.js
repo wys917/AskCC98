@@ -39,7 +39,7 @@ export function message(error) {
   if (/vpn login/.test(reason)) return '请运行 node vpn.js login，或使用校内网络。'
   if (/missing username/.test(reason)) return '请在 .env 中填写 CC98_USERNAME。'
   if (/login failed/.test(reason)) return 'CC98 登录失败，请检查论坛账号、密码和校园网连接。'
-  if (/not logged in|account not found|401/.test(reason)) return '请在 ask98 目录运行 node login.js 或 npm run login 登录 CC98。'
+  if (/not logged in|account not found|401/.test(reason)) return '请在 AskCC98 目录运行 node login.js 或 npm run login 登录 CC98。'
   if (/403/.test(reason)) return '当前账号无权访问该内容。'
   if (/404/.test(reason)) return '主题不存在或已删除。'
   if (/429/.test(reason)) return '请求过于频繁，请稍后再试。'
